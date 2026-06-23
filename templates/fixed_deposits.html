@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Fixed Deposits | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Savings</p>
+<h1 style="margin-bottom:24px;">Fixed Deposits</h1>
+
+<section class="grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Open a Fixed Deposit</h3>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="account_number">Debit From Account</label>
+            <select id="account_number" name="account_number" required>
+                {% for acc in accounts %}
+                <option value="{{ acc['account_number'] }}">{{ acc['account_name'] }} — {{ acc['account_number'] }} (Rs. {{ "%.2f"|format(acc['balance']) }})</option>
+                {% endfor %}
+            </select>
+
+            <label for="amount">Deposit Amount</label>
+            <input id="amount" type="number" step="0.01" min="1" name="amount" required>
+
+            <label for="term_months">Term (months)</label>
+            <input id="term_months" type="number" min="1" name="term_months" required>
+
+            <button type="submit" style="width:100%;">Open Fixed Deposit</button>
+        </form>
+        <p class="muted" style="margin-top:12px; font-size:13px;">Demo annual interest rate: 6.5%, paid out at maturity.</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Your Fixed Deposits</h3>
+        {% if deposits %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Amount</th><th>Maturity Amount</th><th>Maturity Date</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for d in deposits %}
+                <tr>
+                    <td>Rs. {{ "%.2f"|format(d['amount']) }}</td>
+                    <td>Rs. {{ "%.2f"|format(d['maturity_amount']) }}</td>
+                    <td>{{ d['maturity_date'] }}</td>
+                    <td>
+                        {% if d['status'] == 'active' %}<span class="badge info">Active</span>
+                        {% else %}<span class="badge success">Matured</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No fixed deposits yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

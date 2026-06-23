@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Create Account | My Bank{% endblock %}
+{% block content %}
+<section class="card" style="max-width:480px; margin:30px auto;">
+    <h2 style="margin-bottom:6px;">Create Account</h2>
+    <p class="muted" style="margin-bottom:24px;">Register once and a savings and a business account are created automatically.</p>
+
+    <form method="POST" id="register-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" placeholder="Choose username" required>
+
+        <label for="email">Email (for transfer notifications)</label>
+        <input id="email" type="email" name="email" placeholder="you@example.com">
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Create password" required oninput="updateStrength(this.value)">
+        <div class="pwd-meter"><div class="pwd-meter-fill" id="pwd-fill"></div></div>
+        <p class="pwd-hint" id="pwd-hint">At least 8 characters, with uppercase, lowercase and a digit.</p>
+
+        <button type="submit" style="width:100%;">Register</button>
+    </form>
+
+    <p class="muted" style="margin-top:20px;">Already have an account? <a href="/login" style="color:var(--brand-dark); font-weight:800;">Login</a></p>
+    <a href="/" style="display:inline-block; margin-top:14px; color:var(--brand-dark); font-weight:800;">Back to home</a>
+</section>
+
+<script>
+function updateStrength(value) {
+    var score = 0;
+    if (value.length >= 8) score++;
+    if (/[A-Z]/.test(value)) score++;
+    if (/[a-z]/.test(value)) score++;
+    if (/[0-9]/.test(value)) score++;
+    if (/[^A-Za-z0-9]/.test(value)) score++;
+
+    var fill = document.getElementById('pwd-fill');
+    var hint = document.getElementById('pwd-hint');
+    var pct = (score / 5) * 100;
+    fill.style.width = pct + '%';
+
+    var labels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    var colors = ['#b91c1c', '#b91c1c', '#d97706', '#0f766e', '#166534'];
+    var idx = Math.max(score - 1, 0);
+    fill.style.background = colors[idx];
+    hint.textContent = value.length === 0
+        ? 'At least 8 characters, with uppercase, lowercase and a digit.'
+        : labels[idx] + ' password';
+}
+</script>
+{% endblock %}

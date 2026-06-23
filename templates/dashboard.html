@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | My Bank{% endblock %}
+{% block content %}
+<section style="display:flex; justify-content:space-between; align-items:end; gap:20px; flex-wrap:wrap; margin-bottom:24px;">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Welcome, {{ username }}</h1>
+    </div>
+    <aside class="card" style="min-width:220px;">
+        <span class="muted">Total balance across accounts</span>
+        <strong style="display:block; font-size:26px; margin-top:6px;">Rs. {{ "%.2f"|format(total_balance) }}</strong>
+    </aside>
+</section>
+
+<section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-bottom:26px;">
+    {% for acc in accounts %}
+    <article class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:18px; color:white; background:linear-gradient(135deg,#172033,#0f766e); min-height:120px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+                <h2 style="font-size:20px;">{{ acc['account_name'] }}</h2>
+                {% if acc['frozen'] %}<span class="badge danger">Frozen</span>{% endif %}
+            </div>
+            <div style="color:rgba(255,255,255,0.78); font-size:14px;">Acc No: {{ acc['account_number'] }}</div>
+        </div>
+        <div style="padding:18px; display:flex; justify-content:space-between; align-items:center; gap:14px;">
+            <span class="muted">Available balance</span>
+            <strong style="font-size:24px;">Rs. {{ "%.2f"|format(acc['balance']) }}</strong>
+        </div>
+        <div style="padding:0 18px 18px;">
+            <a class="btn btn-outline btn-sm" href="/account/{{ acc['account_number'] }}">View details &rarr;</a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+<section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:14px;">
+    <a class="btn" href="/deposit">Deposit Money</a>
+    <a class="btn" href="/withdraw">Withdraw Money</a>
+    <a class="btn" href="/transfer">Transfer Money</a>
+    <a class="btn btn-outline" href="/transactions">View Transactions</a>
+    <a class="btn btn-outline" href="/beneficiaries">Beneficiaries</a>
+    <a class="btn btn-outline" href="/loans">Loans</a>
+    <a class="btn btn-outline" href="/fixed-deposits">Fixed Deposits</a>
+</section>
+{% endblock %}

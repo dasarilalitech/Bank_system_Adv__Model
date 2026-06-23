@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Bank{% endblock %}</title>
+    <style>
+        :root {
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #dbe4ef;
+            --brand: #0f766e;
+            --brand-dark: #115e59;
+            --gold: #f4b740;
+            --soft: #f6f8fb;
+            --panel: #ffffff;
+            --danger: #b91c1c;
+            --danger-bg: #fde8e8;
+            --success: #166534;
+            --success-bg: #e3f6e9;
+            --info: #1d4ed8;
+            --info-bg: #e6efff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background: var(--soft);
+        }
+
+        .topbar { background: #172033; color: white; }
+
+        .nav, .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+        .nav {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; color: white; text-decoration: none; }
+
+        .brand-mark {
+            width: 42px; height: 42px; border-radius: 8px;
+            display: grid; place-items: center; color: white; background: var(--brand);
+        }
+
+        .nav-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+
+        .nav-links a {
+            color: white; text-decoration: none; font-weight: 700; font-size: 14px;
+            padding: 9px 11px; border-radius: 8px; white-space: nowrap;
+        }
+
+        .nav-links a:hover { background: rgba(255,255,255,0.12); }
+        .nav-links a.admin-link { background: var(--gold); color: #172033; }
+        .nav-links a.admin-link:hover { background: #e3a72d; }
+
+        .wrap { padding: 30px 0 54px; }
+
+        .eyebrow { color: var(--brand-dark); font-weight: 800; text-transform: uppercase; font-size: 13px; margin-bottom: 8px; }
+
+        h1 { font-size: clamp(28px, 4.5vw, 46px); line-height: 1.05; }
+
+        .card {
+            background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+            box-shadow: 0 14px 34px rgba(23,32,51,0.06); padding: 24px;
+        }
+
+        label { display: block; font-weight: 800; margin-bottom: 8px; font-size: 14px; }
+
+        input, select, textarea {
+            width: 100%; min-height: 48px; padding: 12px 13px; margin-bottom: 16px;
+            border-radius: 8px; border: 1px solid var(--line); font: inherit; outline: none; background: var(--soft);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--brand); background: white; box-shadow: 0 0 0 4px rgba(15,118,110,0.12);
+        }
+
+        button, .btn {
+            min-height: 48px; border: none; border-radius: 8px; color: white; background: var(--brand);
+            font-size: 15px; font-weight: 800; cursor: pointer; padding: 0 18px;
+            display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+        }
+
+        button:hover, .btn:hover { background: var(--brand-dark); }
+        .btn-outline { background: transparent; color: var(--brand-dark); border: 1px solid var(--line); }
+        .btn-outline:hover { background: var(--soft); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #8f1414; }
+        .btn-sm { min-height: 38px; padding: 0 12px; font-size: 13px; }
+
+        .flash-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+
+        .flash {
+            padding: 13px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; line-height: 1.5;
+        }
+        .flash.error { background: var(--danger-bg); color: var(--danger); }
+        .flash.success { background: var(--success-bg); color: var(--success); }
+        .flash.info { background: var(--info-bg); color: var(--info); }
+        .flash.message { background: var(--info-bg); color: var(--info); }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th, td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--line); font-size: 14px; }
+
+        th { color: #334155; background: #eef4f7; font-size: 12px; text-transform: uppercase; }
+
+        tr:last-child td { border-bottom: none; }
+
+        .table-wrap { width: 100%; overflow-x: auto; }
+
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        .badge.success { background: var(--success-bg); color: var(--success); }
+        .badge.danger { background: var(--danger-bg); color: var(--danger); }
+        .badge.pending { background: #fef3c7; color: #92400e; }
+        .badge.info { background: var(--info-bg); color: var(--info); }
+
+        .muted { color: var(--muted); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .pwd-meter { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: -8px 0 16px; }
+        .pwd-meter-fill { height: 100%; width: 0%; background: var(--danger); transition: width 0.2s, background 0.2s; }
+        .pwd-hint { font-size: 12px; color: var(--muted); margin: -8px 0 16px; }
+
+        @media (max-width: 620px) {
+            .nav { align-items: flex-start; flex-direction: column; padding: 14px 0; }
+            .nav-links { justify-content: flex-start; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="topbar">
+        <nav class="nav">
+            <a class="brand" href="/">
+                <span class="brand-mark">B</span>
+                <span>My Bank</span>
+            </a>
+            {% if session.get('user_id') %}
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/deposit">Deposit</a>
+                <a href="/withdraw">Withdraw</a>
+                <a href="/transfer">Transfer</a>
+                <a href="/transactions">Transactions</a>
+                <a href="/beneficiaries">Beneficiaries</a>
+                <a href="/loans">Loans</a>
+                <a href="/fixed-deposits">Fixed Deposits</a>
+                <a href="/profile">Profile</a>
+                {% if session.get('is_admin') %}<a class="admin-link" href="/admin">Admin</a>{% endif %}
+                <a href="/logout">Logout</a>
+            </div>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

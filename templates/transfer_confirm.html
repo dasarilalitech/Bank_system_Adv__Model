@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Confirm Transfer | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Transfer</p>
+<h1 style="margin-bottom:24px;">Confirm With OTP</h1>
+
+<section class="card" style="max-width:480px;">
+    <p class="muted" style="margin-bottom:18px;">
+        Sending <strong>Rs. {{ "%.2f"|format(pending['amount']) }}</strong>
+        from <strong>{{ pending['sender'] }}</strong> to <strong>{{ pending['receiver'] }}</strong>.
+    </p>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="otp">Enter OTP</label>
+        <input id="otp" type="text" name="otp" maxlength="6" placeholder="6-digit OTP" required autofocus>
+
+        <button type="submit" style="width:100%;">Confirm Transfer</button>
+    </form>
+
+    <a class="btn btn-outline" style="width:100%; margin-top:12px;" href="/transfer">Cancel</a>
+</section>
+{% endblock %}

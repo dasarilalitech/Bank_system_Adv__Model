@@ -1,0 +1,4 @@
+Flask>=3.0
+Flask-WTF>=1.2
+Werkzeug>=3.0
+reportlab>=4.0

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Beneficiaries | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Saved Accounts</p>
+<h1 style="margin-bottom:24px;">Beneficiaries</h1>
+
+<section class="grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Add Beneficiary</h3>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="nickname">Nickname</label>
+            <input id="nickname" type="text" name="nickname" placeholder="e.g. Mom, Landlord" required>
+
+            <label for="account_number">Account Number</label>
+            <input id="account_number" type="text" name="account_number" placeholder="Account number" required>
+
+            <button type="submit" style="width:100%;">Save Beneficiary</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Saved Beneficiaries</h3>
+        {% if beneficiaries %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nickname</th><th>Account No.</th><th></th></tr></thead>
+                <tbody>
+                {% for b in beneficiaries %}
+                <tr>
+                    <td>{{ b['nickname'] }}</td>
+                    <td>{{ b['account_number'] }}</td>
+                    <td>
+                        <form method="POST" action="/beneficiaries/{{ b['id'] }}/delete" style="margin:0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No saved beneficiaries yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

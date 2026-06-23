@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Loans | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Loans</p>
+<h1 style="margin-bottom:24px;">Loan Management</h1>
+
+<section class="grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Apply for a Loan</h3>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="amount">Loan Amount</label>
+            <input id="amount" type="number" step="0.01" min="1" name="amount" required>
+
+            <label for="term_months">Term (months)</label>
+            <input id="term_months" type="number" min="1" name="term_months" required>
+
+            <label for="purpose">Purpose</label>
+            <textarea id="purpose" name="purpose" rows="3" placeholder="e.g. Home renovation"></textarea>
+
+            <button type="submit" style="width:100%;">Submit Application</button>
+        </form>
+        <p class="muted" style="margin-top:12px; font-size:13px;">Demo flat interest rate: 10.5% per annum. Approval is reviewed by an admin.</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Your Applications</h3>
+        {% if loans %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Amount</th><th>Term</th><th>Status</th><th>Applied</th></tr></thead>
+                <tbody>
+                {% for l in loans %}
+                <tr>
+                    <td>Rs. {{ "%.2f"|format(l['amount']) }}</td>
+                    <td>{{ l['term_months'] }} mo</td>
+                    <td>
+                        {% if l['status'] == 'approved' %}<span class="badge success">Approved</span>
+                        {% elif l['status'] == 'rejected' %}<span class="badge danger">Rejected</span>
+                        {% else %}<span class="badge pending">Pending</span>{% endif %}
+                    </td>
+                    <td>{{ l['applied_date'] }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No loan applications yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

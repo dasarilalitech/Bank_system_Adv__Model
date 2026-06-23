@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Transactions | My Bank{% endblock %}
+{% block content %}
+<div style="display:flex; align-items:end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:22px;">
+    <div>
+        <p class="eyebrow">Activity</p>
+        <h1>Transaction History</h1>
+    </div>
+    <a class="btn btn-outline" href="/dashboard">Back to Dashboard</a>
+</div>
+
+<section class="card" style="margin-bottom:22px;">
+    <form method="GET" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px; align-items:end;">
+        <div>
+            <label for="account_number">Account Number</label>
+            <input id="account_number" type="text" name="account_number" value="{{ args.get('account_number','') }}" placeholder="Any account">
+        </div>
+        <div>
+            <label for="date_from">From</label>
+            <input id="date_from" type="date" name="date_from" value="{{ args.get('date_from','') }}">
+        </div>
+        <div>
+            <label for="date_to">To</label>
+            <input id="date_to" type="date" name="date_to" value="{{ args.get('date_to','') }}">
+        </div>
+        <div>
+            <label for="amount_min">Min Amount</label>
+            <input id="amount_min" type="number" step="0.01" name="amount_min" value="{{ args.get('amount_min','') }}">
+        </div>
+        <div>
+            <label for="amount_max">Max Amount</label>
+            <input id="amount_max" type="number" step="0.01" name="amount_max" value="{{ args.get('amount_max','') }}">
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button type="submit" style="height:48px;">Search</button>
+            <a class="btn btn-outline" href="/transactions" style="height:48px;">Reset</a>
+        </div>
+    </form>
+</section>
+
+<div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+    <a class="btn btn-outline btn-sm" href="/transactions/export/csv?{{ request.query_string.decode() }}">Download CSV</a>
+    <a class="btn btn-outline btn-sm" href="/transactions/export/pdf?{{ request.query_string.decode() }}">Download PDF</a>
+</div>
+
+<section class="card" style="padding:0;">
+    {% if transactions %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Type</th><th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>{{ t['id'] }}</td>
+                    <td>{{ t['sender_account'] or '—' }}</td>
+                    <td>{{ t['receiver_account'] or '—' }}</td>
+                    <td style="color:var(--brand-dark); font-weight:800;">Rs. {{ "%.2f"|format(t['amount']) }}</td>
+                    <td>{{ t['type']|capitalize }}</td>
+                    <td>{{ t['date'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding:32px;" class="muted">No transactions match your search yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

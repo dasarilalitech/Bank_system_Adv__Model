@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Bank | Simple Digital Banking{% endblock %}
+{% block content %}
+<section style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:32px; align-items:center; padding: 20px 0 10px;">
+    <div>
+        <p class="eyebrow">Secure digital banking</p>
+        <h1>Simple banking for everyday money moves.</h1>
+        <p class="muted" style="font-size:18px; line-height:1.7; margin:18px 0 26px; max-width:560px;">
+            Create an account, deposit and withdraw funds, transfer money with OTP verification, apply for loans, open fixed deposits, and track every transaction from one dashboard.
+        </p>
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+            <a class="btn" href="/register">Create Account</a>
+            <a class="btn btn-outline" href="/login">Login</a>
+        </div>
+    </div>
+    <aside class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:18px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line);">
+            <strong>Account Overview</strong>
+            <span class="badge success">Protected</span>
+        </div>
+        <div style="margin:22px; min-height:190px; border-radius:8px; padding:24px; color:white; background:linear-gradient(135deg,#172033,#0f766e); display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+                <span>Available Balance</span>
+                <div style="font-size:34px; font-weight:900;">Rs. 15,000</div>
+            </div>
+            <div>Savings | Business | Transfers</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:0 22px 22px;">
+            <div class="card" style="padding:14px; box-shadow:none;">Accounts<strong style="display:block; margin-top:4px;">2</strong></div>
+            <div class="card" style="padding:14px; box-shadow:none;">Transfers<strong style="display:block; margin-top:4px;">OTP secured</strong></div>
+            <div class="card" style="padding:14px; box-shadow:none;">History<strong style="display:block; margin-top:4px;">Live</strong></div>
+        </div>
+    </aside>
+</section>
+
+<section class="grid-2" style="margin-top:30px;">
+    <div class="card">
+        <h3>Everything you need</h3>
+        <p class="muted" style="line-height:1.7; margin-top:8px;">Deposits, withdrawals, transfers, beneficiaries, statements, loans and fixed deposits — all in one place.</p>
+    </div>
+    <div class="card">
+        <h3>Built-in security</h3>
+        <p class="muted" style="line-height:1.7; margin-top:8px;">OTP-verified transfers, account lockout after repeated failed logins, CSRF protection and automatic session timeout.</p>
+    </div>
+</section>
+{% endblock %}

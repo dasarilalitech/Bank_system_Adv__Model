@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Account Details | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Account</p>
+<h1 style="margin-bottom:24px;">{{ account['account_name'] }}</h1>
+
+<section class="grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Details</h3>
+        <p class="muted">Account Number</p>
+        <p style="font-weight:800; margin-bottom:14px;">{{ account['account_number'] }}</p>
+
+        <p class="muted">Account Type</p>
+        <p style="font-weight:800; margin-bottom:14px;">{{ account['account_type'] }}</p>
+
+        <p class="muted">Balance</p>
+        <p style="font-weight:800; font-size:22px; margin-bottom:14px;">Rs. {{ "%.2f"|format(account['balance']) }}</p>
+
+        <p class="muted">Created On</p>
+        <p style="font-weight:800; margin-bottom:14px;">{{ account['created_at'] }}</p>
+
+        <p class="muted">Status</p>
+        <p style="margin-bottom:14px;">
+            {% if account['frozen'] %}<span class="badge danger">Frozen</span>{% else %}<span class="badge success">Active</span>{% endif %}
+        </p>
+
+        <p class="muted">Daily Transfer Limit</p>
+        <p style="font-weight:800;">Rs. {{ "%.2f"|format(account['daily_limit']) }}</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Recent Activity</h3>
+        {% if recent_transactions %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for t in recent_transactions %}
+                <tr>
+                    <td>{{ t['type']|capitalize }}</td>
+                    <td>Rs. {{ "%.2f"|format(t['amount']) }}</td>
+                    <td>{{ t['date'] }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No activity yet for this account.</p>
+        {% endif %}
+    </div>
+</section>
+
+<a class="btn btn-outline" style="margin-top:20px;" href="/dashboard">Back to Dashboard</a>
+{% endblock %}

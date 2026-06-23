@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Profile | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Account Settings</p>
+<h1 style="margin-bottom:24px;">Profile</h1>
+
+<section class="grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Username</h3>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="form_type" value="username">
+            <label for="new_username">New Username</label>
+            <input id="new_username" type="text" name="new_username" value="{{ user['username'] }}" required>
+            <button type="submit" style="width:100%;">Update Username</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:16px;">Email</h3>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="form_type" value="email">
+            <label for="new_email">Email (used for transfer notifications)</label>
+            <input id="new_email" type="email" name="new_email" value="{{ user['email'] or '' }}">
+            <button type="submit" style="width:100%;">Update Email</button>
+        </form>
+    </div>
+</section>
+
+<section class="card" style="margin-top:18px; max-width:560px;">
+    <h3 style="margin-bottom:16px;">Change Password</h3>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="form_type" value="password">
+
+        <label for="current_password">Current Password</label>
+        <input id="current_password" type="password" name="current_password" required>
+
+        <label for="new_password">New Password</label>
+        <input id="new_password" type="password" name="new_password" required oninput="updateStrength(this.value)">
+        <div class="pwd-meter"><div class="pwd-meter-fill" id="pwd-fill"></div></div>
+        <p class="pwd-hint" id="pwd-hint">At least 8 characters, with uppercase, lowercase and a digit.</p>
+
+        <button type="submit" style="width:100%;">Update Password</button>
+    </form>
+</section>
+
+<script>
+function updateStrength(value) {
+    var score = 0;
+    if (value.length >= 8) score++;
+    if (/[A-Z]/.test(value)) score++;
+    if (/[a-z]/.test(value)) score++;
+    if (/[0-9]/.test(value)) score++;
+    if (/[^A-Za-z0-9]/.test(value)) score++;
+
+    var fill = document.getElementById('pwd-fill');
+    var hint = document.getElementById('pwd-hint');
+    fill.style.width = (score / 5 * 100) + '%';
+
+    var labels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    var colors = ['#b91c1c', '#b91c1c', '#d97706', '#0f766e', '#166534'];
+    var idx = Math.max(score - 1, 0);
+    fill.style.background = colors[idx];
+    hint.textContent = value.length === 0
+        ? 'At least 8 characters, with uppercase, lowercase and a digit.'
+        : labels[idx] + ' password';
+}
+</script>
+{% endblock %}

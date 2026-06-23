@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Admin</p>
+<h1 style="margin-bottom:24px;">Admin Dashboard</h1>
+
+<section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin-bottom:26px;">
+    <div class="card"><span class="muted">Total Users</span><strong style="display:block; font-size:26px; margin-top:6px;">{{ analytics.total_users }}</strong></div>
+    <div class="card"><span class="muted">Total Transactions</span><strong style="display:block; font-size:26px; margin-top:6px;">{{ analytics.total_transactions }}</strong></div>
+    <div class="card"><span class="muted">Total Transferred</span><strong style="display:block; font-size:26px; margin-top:6px;">Rs. {{ "%.2f"|format(analytics.total_transferred) }}</strong></div>
+    <div class="card"><span class="muted">Total Bank Deposits</span><strong style="display:block; font-size:26px; margin-top:6px;">Rs. {{ "%.2f"|format(analytics.total_deposits) }}</strong></div>
+</section>
+
+<section class="grid-2" style="margin-bottom:26px;">
+    <div class="card">
+        <h3 style="margin-bottom:14px;">Transfer Volume (last 14 days)</h3>
+        <canvas id="volumeChart" height="180"></canvas>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom:14px;">Transaction Types</h3>
+        <canvas id="typeChart" height="180"></canvas>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom:26px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3>Users</h3>
+        <form method="POST" action="/admin/run-interest">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-sm" type="submit">Run Monthly Interest</button>
+        </form>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Accounts</th><th>Total Balance</th><th>Role</th></tr></thead>
+            <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u['id'] }}</td>
+                <td>{{ u['username'] }}</td>
+                <td>{{ u['email'] or '—' }}</td>
+                <td>{{ u['account_count'] }}</td>
+                <td>Rs. {{ "%.2f"|format(u['total_balance']) }}</td>
+                <td>{% if u['is_admin'] %}<span class="badge info">Admin</span>{% else %}Customer{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom:26px;">
+    <h3 style="margin-bottom:14px;">Accounts — Freeze / Unfreeze</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Account No.</th><th>Owner</th><th>Type</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for a in accounts %}
+            <tr>
+                <td>{{ a['account_number'] }}</td>
+                <td>{{ a['username'] }}</td>
+                <td>{{ a['account_type'] }}</td>
+                <td>Rs. {{ "%.2f"|format(a['balance']) }}</td>
+                <td>{% if a['frozen'] %}<span class="badge danger">Frozen</span>{% else %}<span class="badge success">Active</span>{% endif %}</td>
+                <td>
+                    <form method="POST" action="/admin/accounts/{{ a['id'] }}/toggle-freeze" style="margin:0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-sm {{ 'btn-outline' if a['frozen'] else 'btn-danger' }}" type="submit">
+                            {{ 'Unfreeze' if a['frozen'] else 'Freeze' }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom:26px;">
+    <h3 style="margin-bottom:14px;">Loan Applications</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Term</th><th>Status</th><th>Applied</th><th></th></tr></thead>
+            <tbody>
+            {% for l in loans %}
+            <tr>
+                <td>{{ l['username'] }}</td>
+                <td>Rs. {{ "%.2f"|format(l['amount']) }}</td>
+                <td>{{ l['term_months'] }} mo</td>
+                <td>
+                    {% if l['status'] == 'approved' %}<span class="badge success">Approved</span>
+                    {% elif l['status'] == 'rejected' %}<span class="badge danger">Rejected</span>
+                    {% else %}<span class="badge pending">Pending</span>{% endif %}
+                </td>
+                <td>{{ l['applied_date'] }}</td>
+                <td>
+                    {% if l['status'] == 'pending' %}
+                    <form method="POST" action="/admin/loans/{{ l['id'] }}/approve" style="display:inline; margin:0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-sm" type="submit">Approve</button>
+                    </form>
+                    <form method="POST" action="/admin/loans/{{ l['id'] }}/reject" style="display:inline; margin:0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-sm btn-danger" type="submit">Reject</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h3 style="margin-bottom:14px;">Recent Transactions</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for t in transactions %}
+            <tr>
+                <td>{{ t['id'] }}</td>
+                <td>{{ t['sender_account'] or '—' }}</td>
+                <td>{{ t['receiver_account'] or '—' }}</td>
+                <td>Rs. {{ "%.2f"|format(t['amount']) }}</td>
+                <td>{{ t['type']|capitalize }}</td>
+                <td>{{ t['date'] }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('volumeChart'), {
+    type: 'line',
+    data: {
+        labels: {{ analytics.daily_labels|tojson }},
+        datasets: [{
+            label: 'Transferred (Rs.)',
+            data: {{ analytics.daily_values|tojson }},
+            borderColor: '#0f766e',
+            backgroundColor: 'rgba(15,118,110,0.15)',
+            tension: 0.3,
+            fill: true
+        }]
+    },
+    options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('typeChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ analytics.type_labels|tojson }},
+        datasets: [{
+            data: {{ analytics.type_values|tojson }},
+            backgroundColor: ['#0f766e', '#f4b740', '#172033', '#1d4ed8', '#b91c1c', '#64748b']
+        }]
+    }
+});
+</script>
+{% endblock %}

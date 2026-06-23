@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Deposit Money | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Account</p>
+<h1 style="margin-bottom:24px;">Deposit Money</h1>
+
+<section class="card" style="max-width:480px;">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="account_number">Account</label>
+        <select id="account_number" name="account_number" required>
+            {% for acc in accounts %}
+            <option value="{{ acc['account_number'] }}">{{ acc['account_name'] }} — {{ acc['account_number'] }} (Rs. {{ "%.2f"|format(acc['balance']) }})</option>
+            {% endfor %}
+        </select>
+
+        <label for="amount">Amount</label>
+        <input id="amount" type="number" name="amount" step="0.01" min="1" placeholder="Amount" required>
+
+        <button type="submit" style="width:100%;">Deposit</button>
+    </form>
+</section>
+{% endblock %}

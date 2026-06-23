@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Transfer Money | My Bank{% endblock %}
+{% block content %}
+<p class="eyebrow">Transfer</p>
+<h1 style="margin-bottom:24px;">Transfer Money</h1>
+
+<section class="grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:6px;">Send Money</h3>
+        <p class="muted" style="margin-bottom:18px;">An OTP will be generated to confirm this transfer.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="sender">Sender Account</label>
+            <select id="sender" name="sender" required>
+                {% for acc in accounts %}
+                <option value="{{ acc['account_number'] }}">{{ acc['account_name'] }} — {{ acc['account_number'] }} (Rs. {{ "%.2f"|format(acc['balance']) }})</option>
+                {% endfor %}
+            </select>
+
+            <label for="receiver">Receiver Account Number</label>
+            {% if beneficiaries %}
+            <select onchange="document.getElementById('receiver').value=this.value" style="margin-bottom:10px;">
+                <option value="">— Pick a saved beneficiary —</option>
+                {% for b in beneficiaries %}
+                <option value="{{ b['account_number'] }}">{{ b['nickname'] }} ({{ b['account_number'] }})</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            <input id="receiver" type="text" name="receiver" placeholder="Receiver account number" required>
+
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" name="amount" step="0.01" min="1" placeholder="Amount" required>
+
+            <button type="submit" style="width:100%;">Continue</button>
+        </form>
+    </div>
+
+    <div class="card" style="border-left:5px solid var(--gold);">
+        <h3 style="margin-bottom:8px;">Transfer tip</h3>
+        <p class="muted" style="line-height:1.6;">Each transfer is checked against your account's daily transfer limit and confirmed with a one-time password before funds move.</p>
+    </div>
+</section>
+{% endblock %}
